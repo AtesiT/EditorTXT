@@ -6,10 +6,15 @@ import AppKit
 final class EditorDocument: ObservableObject {
     @Published var text: String = "" {
         didSet {
-            isEdited = true
-            recomputeStats()
+            if !isLoadingText {
+                isEdited = true
+            }
+            scheduleStatsRecompute()
         }
     }
+
+    private var isLoadingText = false
+    private var statsWorkItem: DispatchWorkItem?
 
     @Published var fileURL: URL?
     @Published var isEdited: Bool = false
@@ -35,6 +40,15 @@ final class EditorDocument: ObservableObject {
 
     var displayName: String {
         fileURL?.lastPathComponent ?? "Untitled"
+    }
+
+    private func scheduleStatsRecompute() {
+        statsWorkItem?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            self?.recomputeStats()
+        }
+        statsWorkItem = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15, execute: work)
     }
 
     private func recomputeStats() {
@@ -72,9 +86,9 @@ final class EditorDocument: ObservableObject {
             self.searchQuery = ""
             self.replaceQuery = ""
 
+            self.isLoadingText = true
             self.text = ""
-            self.fileURL = nil
-            self.isEdited = false
+            self.isLoadingText = false
         }
     }
 
@@ -100,9 +114,9 @@ final class EditorDocument: ObservableObject {
                 self.searchQuery = ""
                 self.replaceQuery = ""
 
+                self.isLoadingText = true
                 self.text = content
-                self.fileURL = url
-                self.isEdited = false
+                self.isLoadingText = false
             }
 
             if let window = self.window {
