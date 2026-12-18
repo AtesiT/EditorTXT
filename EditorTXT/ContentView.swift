@@ -504,10 +504,21 @@ struct EditorTextView: NSViewRepresentable {
         textView.delegate = context.coordinator
         textView.string = text
         textView.allowsUndo = true
+        textView.isEditable = true
+        textView.isSelectable = true
         textView.isVerticallyResizable = true
         textView.isHorizontallyResizable = false
         textView.autoresizingMask = [.width]
         textView.textContainer?.widthTracksTextView = true
+        textView.textContainer?.heightTracksTextView = false
+        textView.textContainer?.containerSize = NSSize(
+            width: 0,
+            height: CGFloat.greatestFiniteMagnitude
+        )
+        textView.maxSize = NSSize(
+            width: CGFloat.greatestFiniteMagnitude,
+            height: CGFloat.greatestFiniteMagnitude
+        )
 
         let scrollView = NSScrollView()
         scrollView.documentView = textView
