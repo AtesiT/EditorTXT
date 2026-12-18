@@ -439,26 +439,42 @@ final class LineNumberRulerView: NSRulerView {
             .foregroundColor: NSColor.secondaryLabelColor
         ]
 
+        var lastDrawnLineNumber = 0
+
         layoutManager.enumerateLineFragments(forGlyphRange: glyphRange) { rectForLine, _, _, glyphRangeForLine, _ in
             let charRangeForLine = layoutManager.characterRange(forGlyphRange: glyphRangeForLine, actualGlyphRange: nil)
 
-            let lineRectInScrollView = textView.convert(rectForLine, to: nil)
-            let lineRectInRuler = self.convert(lineRectInScrollView, from: nil)
+            let isFirstFragmentOfLine: Bool
+            if charRangeForLine.location == 0 {
+                isFirstFragmentOfLine = true
+            } else {
+                let prevChar = content.character(at: charRangeForLine.location - 1)
+                isFirstFragmentOfLine = (prevChar == 10)
+            }
 
-            let numberString = "\(lineNumber)"
-            let stringSize = numberString.size(withAttributes: attributes)
+            if isFirstFragmentOfLine && lineNumber != lastDrawnLineNumber {
+                let lineRectInScrollView = textView.convert(rectForLine, to: nil)
+                let lineRectInRuler = self.convert(lineRectInScrollView, from: nil)
 
-            let drawRect = NSRect(
-                x: self.ruleThickness - stringSize.width - 6,
-                y: lineRectInRuler.minY + (lineRectInRuler.height - stringSize.height) / 2,
-                width: stringSize.width,
-                height: stringSize.height
-            )
+                let numberString = "\(lineNumber)"
+                let stringSize = numberString.size(withAttributes: attributes)
 
-            numberString.draw(in: drawRect, withAttributes: attributes)
+                let drawRect = NSRect(
+                    x: self.ruleThickness - stringSize.width - 6,
+                    y: lineRectInRuler.minY + (lineRectInRuler.height - stringSize.height) / 2,
+                    width: stringSize.width,
+                    height: stringSize.height
+                )
+
+                numberString.draw(in: drawRect, withAttributes: attributes)
+                lastDrawnLineNumber = lineNumber
+            }
 
             if charRangeForLine.location + charRangeForLine.length < content.length {
-                lineNumber += 1
+                let nextChar = content.character(at: charRangeForLine.location + charRangeForLine.length)
+                if nextChar == 10 {
+                    lineNumber += 1
+                }
             }
         }
     }
