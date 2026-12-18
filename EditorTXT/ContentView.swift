@@ -133,7 +133,7 @@ final class EditorDocument: ObservableObject {
             return content
         }
 
-        let fallbackEncodings: [String.Encoding] = [.utf8, .windowsCP1251, .isoLatin1, .utf16]
+        let fallbackEncodings: [String.Encoding] = [.utf8, .windowsCP1251, .utf16, .isoLatin1]
         for encoding in fallbackEncodings {
             if let content = try? String(contentsOf: url, encoding: encoding) {
                 return content
