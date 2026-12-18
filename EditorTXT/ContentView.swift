@@ -758,7 +758,7 @@ struct EditorTextView: NSViewRepresentable {
 }
 
 struct ContentView: View {
-    @StateObject private var document = EditorDocument()
+    @EnvironmentObject private var document: EditorDocument
 
     var body: some View {
         VStack(spacing: 0) {
