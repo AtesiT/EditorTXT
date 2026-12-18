@@ -528,8 +528,11 @@ struct EditorTextView: NSViewRepresentable {
     func updateNSView(_ nsView: NSScrollView, context: Context) {
         guard let textView = nsView.documentView as? NSTextView else { return }
 
-        if textView.string != text {
+        if textView.string != text, !context.coordinator.isUpdatingFromTextView {
+            let selectedRanges = textView.selectedRanges
             textView.string = text
+            textView.selectedRanges = selectedRanges
+            context.coordinator.invalidateHighlightCache()
         }
 
         if context.coordinator.lastReplaceCurrentTrigger != replaceCurrentTrigger {
@@ -603,6 +606,8 @@ struct EditorTextView: NSViewRepresentable {
 
         var lastReplaceCurrentTrigger: Int = 0
         var lastReplaceAllTrigger: Int = 0
+        
+        var isUpdatingFromTextView = false
 
         init(_ parent: EditorTextView) {
             self.parent = parent
@@ -616,7 +621,9 @@ struct EditorTextView: NSViewRepresentable {
 
         func textDidChange(_ notification: Notification) {
             guard let textView = notification.object as? NSTextView else { return }
+            isUpdatingFromTextView = true
             parent.text = textView.string
+            isUpdatingFromTextView = false
         }
 
         func matches(in text: String, query: String) -> [NSRange] {
