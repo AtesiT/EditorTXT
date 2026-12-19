@@ -712,6 +712,11 @@ struct EditorTextView: NSViewRepresentable {
             }
 
             textStorage.endEditing()
+
+            if currentMatchIndex >= 0, currentMatchIndex < ranges.count {
+                let range = ranges[currentMatchIndex]
+                textView.scrollRangeToVisible(range)
+            }
         }
 
         func clearHighlightIfNeeded(textView: NSTextView) {
