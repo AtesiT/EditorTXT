@@ -231,7 +231,7 @@ final class EditorDocument: ObservableObject {
             }
         }
 
-        if let window = window {
+        if let window = window, window.isVisible {
             alert.beginSheetModal(for: window, completionHandler: handleResponse)
         } else {
             handleResponse(alert.runModal())
