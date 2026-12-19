@@ -85,6 +85,8 @@ final class EditorDocument: ObservableObject {
             self.isReplaceRowVisible = false
             self.searchQuery = ""
             self.replaceQuery = ""
+            self.currentMatchIndex = 0
+            self.matchesCount = 0
 
             self.isLoadingText = true
             self.text = ""
@@ -113,16 +115,12 @@ final class EditorDocument: ObservableObject {
                 self.isReplaceRowVisible = false
                 self.searchQuery = ""
                 self.replaceQuery = ""
+                self.currentMatchIndex = 0
+                self.matchesCount = 0
 
                 self.isLoadingText = true
                 self.text = content
                 self.isLoadingText = false
-            }
-
-            if let window = self.window {
-                panel.beginSheetModal(for: window, completionHandler: handleResult)
-            } else {
-                handleResult(panel.runModal())
             }
         }
     }
