@@ -373,7 +373,6 @@ struct SearchBarView: View {
             Button(action: onPrevious) {
                 Image(systemName: "chevron.up")
             }
-            .keyboardShortcut(.return, modifiers: [.shift])
             .disabled(matchesCount == 0)
             .accessibilityLabel("Предыдущее совпадение")
 
