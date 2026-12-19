@@ -255,6 +255,7 @@ final class EditorDocument: ObservableObject {
 final class WindowAccessorCoordinator: NSObject, NSWindowDelegate {
     var document: EditorDocument?
     private var allowClose = false
+    weak var configuredWindow: NSWindow?
 
     func windowShouldClose(_ sender: NSWindow) -> Bool {
         if allowClose {
@@ -274,6 +275,13 @@ final class WindowAccessorCoordinator: NSObject, NSWindowDelegate {
         }
 
         return false
+    }
+
+    func detach() {
+        if let window = configuredWindow, window.delegate === self {
+            window.delegate = nil
+        }
+        configuredWindow = nil
     }
 }
 
@@ -299,12 +307,19 @@ struct WindowAccessor: NSViewRepresentable {
         configure(nsView, context: context)
     }
 
+    static func dismantleNSView(_ nsView: NSView, coordinator: WindowAccessorCoordinator) {
+        coordinator.detach()
+    }
+
     private func configure(_ view: NSView, context: Context) {
         guard let window = view.window else { return }
 
+        if window.delegate !== context.coordinator {
+            window.delegate = context.coordinator
+        }
+        context.coordinator.configuredWindow = window
         context.coordinator.document = document
         document.window = window
-        window.delegate = context.coordinator
 
         window.title = title
         window.isDocumentEdited = isEdited
