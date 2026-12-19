@@ -419,11 +419,13 @@ struct ReplaceBarView: View {
 final class LineNumberRulerView: NSRulerView {
     weak var textView: NSTextView?
 
+    override var isFlipped: Bool { true }
+
     init(textView: NSTextView) {
         self.textView = textView
         super.init(scrollView: textView.enclosingScrollView, orientation: .verticalRuler)
         self.clientView = textView
-        self.ruleThickness = 40
+        self.ruleThickness = 50
     }
 
     required init(coder: NSCoder) {
