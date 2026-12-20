@@ -78,7 +78,7 @@ struct EditorTXTApp: App {
                 .keyboardShortcut("o", modifiers: .command)
             }
 
-            CommandGroup(after: .saveItem) {
+            CommandGroup(replacing: .saveItem) {
                 Button("Save") {
                     document.saveFile()
                 }
