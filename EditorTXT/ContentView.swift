@@ -57,12 +57,12 @@ final class EditorDocument: ObservableObject {
         var lines = 1
         var inWord = false
 
-        for scalar in text.unicodeScalars {
+        for character in text {
             characters += 1
-            if scalar == "\n" {
+            if character == "\n" {
                 lines += 1
             }
-            if CharacterSet.whitespacesAndNewlines.contains(scalar) {
+            if character.isWhitespace || character.isNewline {
                 inWord = false
             } else {
                 if !inWord {
