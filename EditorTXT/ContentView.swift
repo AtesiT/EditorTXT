@@ -870,7 +870,14 @@ struct ContentView: View {
                 .accessibilityLabel("Сохранить файл")
 
                 Button(action: {
-                    document.isSearchBarVisible.toggle()
+                    if document.isSearchBarVisible {
+                        document.isSearchBarVisible = false
+                        document.isReplaceRowVisible = false
+                        document.searchQuery = ""
+                    } else {
+                        document.isReplaceRowVisible = false
+                        document.isSearchBarVisible = true
+                    }
                 }) {
                     Image(systemName: "magnifyingglass")
                 }
