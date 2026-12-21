@@ -64,6 +64,9 @@ struct EditorTXTApp: App {
                 .onAppear {
                     appDelegate.document = document
                 }
+                .onChange(of: document.isEdited) { _ in
+                    appDelegate.document = document
+                }
         }
         .commands {
             CommandGroup(replacing: .newItem) {
