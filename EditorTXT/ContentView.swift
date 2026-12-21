@@ -785,7 +785,9 @@ struct EditorTextView: NSViewRepresentable {
 
             undoManager?.endUndoGrouping()
 
-            textView.didChangeText()
+            DispatchQueue.main.async {
+                textView.didChangeText()
+            }
         }
     }
 }
