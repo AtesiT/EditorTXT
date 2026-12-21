@@ -22,6 +22,7 @@ final class EditorDocument: ObservableObject {
     @Published var searchQuery: String = "" {
         didSet {
             currentMatchIndex = 0
+            matchesCount = 0
         }
     }
     @Published var replaceQuery: String = ""
