@@ -230,7 +230,7 @@ final class EditorDocument: ObservableObject {
             }
         }
         
-        if let window = window, window.isVisible {
+        if let window = window, window.isVisible, window.attachedSheet == nil {
             alert.beginSheetModal(for: window, completionHandler: handleResponse)
         } else {
             handleResponse(alert.runModal())
