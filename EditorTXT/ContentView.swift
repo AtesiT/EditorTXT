@@ -156,14 +156,15 @@ final class EditorDocument: ObservableObject {
     
     func saveFileAs(completion: ((Bool) -> Void)? = nil) {
         let panel = NSSavePanel()
-        panel.allowedContentTypes = [.plainText]
-        
+        panel.allowedContentTypes = [.text, .plainText]
+        panel.canCreateDirectories = true
+
         var defaultName = displayName
         if (defaultName as NSString).pathExtension.isEmpty {
             defaultName += ".txt"
         }
         panel.nameFieldStringValue = defaultName
-        
+
         let handleResult: (NSApplication.ModalResponse) -> Void = { [weak self] response in
             guard let self = self else {
                 completion?(false)
@@ -173,7 +174,7 @@ final class EditorDocument: ObservableObject {
                 completion?(false)
                 return
             }
-            
+
             let success = self.writeToFile(url: url)
             if success {
                 self.fileURL = url
@@ -181,8 +182,8 @@ final class EditorDocument: ObservableObject {
             }
             completion?(success)
         }
-        
-        if let window = window {
+
+        if let window = window, window.isVisible, window.attachedSheet == nil {
             panel.beginSheetModal(for: window, completionHandler: handleResult)
         } else {
             handleResult(panel.runModal())
