@@ -12,13 +12,13 @@ final class EditorDocument: ObservableObject {
             scheduleStatsRecompute()
         }
     }
-
+    
     private var isLoadingText = false
     private var statsWorkItem: DispatchWorkItem?
-
+    
     @Published var fileURL: URL?
     @Published var isEdited: Bool = false
-
+    
     @Published var searchQuery: String = "" {
         didSet {
             currentMatchIndex = 0
@@ -32,17 +32,17 @@ final class EditorDocument: ObservableObject {
     @Published var matchesCount: Int = 0
     @Published var replaceCurrentTrigger: Int = 0
     @Published var replaceAllTrigger: Int = 0
-
+    
     @Published private(set) var characterCount: Int = 0
     @Published private(set) var wordCount: Int = 0
     @Published private(set) var lineCount: Int = 1
-
+    
     weak var window: NSWindow?
-
+    
     var displayName: String {
         fileURL?.lastPathComponent ?? "Untitled"
     }
-
+    
     private func scheduleStatsRecompute() {
         statsWorkItem?.cancel()
         let work = DispatchWorkItem { [weak self] in
@@ -51,13 +51,13 @@ final class EditorDocument: ObservableObject {
         statsWorkItem = work
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15, execute: work)
     }
-
+    
     private func recomputeStats() {
         var characters = 0
         var words = 0
         var lines = 1
         var inWord = false
-
+        
         for character in text {
             characters += 1
             if character == "\n" {
@@ -72,76 +72,76 @@ final class EditorDocument: ObservableObject {
                 inWord = true
             }
         }
-
+        
         characterCount = characters
         wordCount = words
         lineCount = lines
     }
-
+    
     func newDocument() {
         confirmDiscardChanges { [weak self] canProceed in
             guard let self = self, canProceed else { return }
-
+            
             self.isSearchBarVisible = false
             self.isReplaceRowVisible = false
             self.searchQuery = ""
             self.replaceQuery = ""
             self.currentMatchIndex = 0
             self.matchesCount = 0
-
+            
             self.isLoadingText = true
             self.text = ""
             self.isLoadingText = false
         }
     }
-
+    
     func openFile() {
         confirmDiscardChanges { [weak self] canProceed in
             guard let self = self, canProceed else { return }
-
+            
             let panel = NSOpenPanel()
             panel.allowedContentTypes = [.text, .plainText]
             panel.allowsMultipleSelection = false
             panel.canChooseDirectories = false
-
+            
             let handleResult: (NSApplication.ModalResponse) -> Void = { response in
                 guard response == .OK, let url = panel.url else { return }
-
+                
                 guard let content = self.readTextContent(from: url) else {
                     self.showError("Не удалось открыть файл: неизвестная или неподдерживаемая кодировка.")
                     return
                 }
-
+                
                 self.isSearchBarVisible = false
                 self.isReplaceRowVisible = false
                 self.searchQuery = ""
                 self.replaceQuery = ""
                 self.currentMatchIndex = 0
                 self.matchesCount = 0
-
+                
                 self.isLoadingText = true
                 self.text = content
                 self.isLoadingText = false
             }
         }
     }
-
+    
     private func readTextContent(from url: URL) -> String? {
         var detectedEncoding: String.Encoding = .utf8
         if let content = try? String(contentsOf: url, usedEncoding: &detectedEncoding) {
             return content
         }
-
+        
         let fallbackEncodings: [String.Encoding] = [.utf8, .windowsCP1251, .utf16, .isoLatin1]
         for encoding in fallbackEncodings {
             if let content = try? String(contentsOf: url, encoding: encoding) {
                 return content
             }
         }
-
+        
         return nil
     }
-
+    
     func saveFile(completion: ((Bool) -> Void)? = nil) {
         if let url = fileURL {
             let success = writeToFile(url: url)
@@ -153,17 +153,17 @@ final class EditorDocument: ObservableObject {
             saveFileAs(completion: completion)
         }
     }
-
+    
     func saveFileAs(completion: ((Bool) -> Void)? = nil) {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.plainText]
-
+        
         var defaultName = displayName
         if (defaultName as NSString).pathExtension.isEmpty {
             defaultName += ".txt"
         }
         panel.nameFieldStringValue = defaultName
-
+        
         let handleResult: (NSApplication.ModalResponse) -> Void = { [weak self] response in
             guard let self = self else {
                 completion?(false)
@@ -173,7 +173,7 @@ final class EditorDocument: ObservableObject {
                 completion?(false)
                 return
             }
-
+            
             let success = self.writeToFile(url: url)
             if success {
                 self.fileURL = url
@@ -181,14 +181,14 @@ final class EditorDocument: ObservableObject {
             }
             completion?(success)
         }
-
+        
         if let window = window {
             panel.beginSheetModal(for: window, completionHandler: handleResult)
         } else {
             handleResult(panel.runModal())
         }
     }
-
+    
     @discardableResult
     private func writeToFile(url: URL) -> Bool {
         do {
@@ -199,20 +199,20 @@ final class EditorDocument: ObservableObject {
             return false
         }
     }
-
+    
     func confirmDiscardChanges(completion: @escaping (Bool) -> Void) {
         guard isEdited else {
             completion(true)
             return
         }
-
+        
         let alert = NSAlert()
         alert.messageText = "Сохранить изменения перед закрытием?"
         alert.informativeText = "Несохранённые изменения будут потеряны."
         alert.addButton(withTitle: "Сохранить")
         alert.addButton(withTitle: "Не сохранять")
         alert.addButton(withTitle: "Отмена")
-
+        
         let handleResponse: (NSApplication.ModalResponse) -> Void = { [weak self] response in
             guard let self = self else {
                 completion(false)
@@ -229,25 +229,30 @@ final class EditorDocument: ObservableObject {
                 completion(false)
             }
         }
-
+        
         if let window = window, window.isVisible {
             alert.beginSheetModal(for: window, completionHandler: handleResponse)
         } else {
             handleResponse(alert.runModal())
         }
     }
-
+    
     private func showError(_ message: String) {
-        let alert = NSAlert()
-        alert.messageText = "Ошибка"
-        alert.informativeText = message
-        alert.alertStyle = .warning
-
-        if let window = window {
-            alert.beginSheetModal(for: window, completionHandler: nil)
-        } else {
-            alert.runModal()
+        let present = { [weak self] in
+            guard let self = self else { return }
+            let alert = NSAlert()
+            alert.messageText = "Ошибка"
+            alert.informativeText = message
+            alert.alertStyle = .warning
+            
+            if let window = self.window, window.isVisible, window.attachedSheet == nil {
+                alert.beginSheetModal(for: window, completionHandler: nil)
+            } else {
+                alert.runModal()
+            }
         }
+        
+        DispatchQueue.main.async(execute: present)
     }
 }
 
