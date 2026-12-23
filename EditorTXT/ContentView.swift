@@ -775,6 +775,7 @@ struct EditorTextView: NSViewRepresentable {
             cachedRanges = []
             lastHighlightedRanges = []
             lastHighlightedIndex = -1
+            lastReportedMatchesCount = -1
         }
 
         func reportMatchesCountIfNeeded(_ count: Int, onChange: @escaping (Int) -> Void) {
