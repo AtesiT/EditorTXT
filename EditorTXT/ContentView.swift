@@ -98,30 +98,44 @@ final class EditorDocument: ObservableObject {
     func openFile() {
         confirmDiscardChanges { [weak self] canProceed in
             guard let self = self, canProceed else { return }
-            
+
             let panel = NSOpenPanel()
             panel.allowedContentTypes = [.text, .plainText]
             panel.allowsMultipleSelection = false
             panel.canChooseDirectories = false
-            
+
             let handleResult: (NSApplication.ModalResponse) -> Void = { response in
                 guard response == .OK, let url = panel.url else { return }
-                
-                guard let content = self.readTextContent(from: url) else {
-                    self.showError("Не удалось открыть файл: неизвестная или неподдерживаемая кодировка.")
-                    return
+
+                DispatchQueue.global(qos: .userInitiated).async {
+                    let content = self.readTextContent(from: url)
+
+                    DispatchQueue.main.async {
+                        guard let content = content else {
+                            self.showError("Не удалось открыть файл: неизвестная или неподдерживаемая кодировка.")
+                            return
+                        }
+
+                        self.isSearchBarVisible = false
+                        self.isReplaceRowVisible = false
+                        self.searchQuery = ""
+                        self.replaceQuery = ""
+                        self.currentMatchIndex = 0
+                        self.matchesCount = 0
+
+                        self.isLoadingText = true
+                        self.text = content
+                        self.isLoadingText = false
+                        self.fileURL = url
+                        self.isEdited = false
+                    }
                 }
-                
-                self.isSearchBarVisible = false
-                self.isReplaceRowVisible = false
-                self.searchQuery = ""
-                self.replaceQuery = ""
-                self.currentMatchIndex = 0
-                self.matchesCount = 0
-                
-                self.isLoadingText = true
-                self.text = content
-                self.isLoadingText = false
+            }
+
+            if let window = self.window, window.isVisible, window.attachedSheet == nil {
+                panel.beginSheetModal(for: window, completionHandler: handleResult)
+            } else {
+                handleResult(panel.runModal())
             }
         }
     }
