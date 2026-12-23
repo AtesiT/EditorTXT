@@ -81,17 +81,19 @@ final class EditorDocument: ObservableObject {
     func newDocument() {
         confirmDiscardChanges { [weak self] canProceed in
             guard let self = self, canProceed else { return }
-            
+
             self.isSearchBarVisible = false
             self.isReplaceRowVisible = false
             self.searchQuery = ""
             self.replaceQuery = ""
             self.currentMatchIndex = 0
             self.matchesCount = 0
-            
+
             self.isLoadingText = true
             self.text = ""
             self.isLoadingText = false
+            self.fileURL = nil
+            self.isEdited = false
         }
     }
     
