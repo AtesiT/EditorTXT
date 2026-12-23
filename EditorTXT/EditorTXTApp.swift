@@ -111,14 +111,15 @@ struct EditorTXTApp: App {
 
             CommandMenu("View") {
                 ForEach(AppTheme.allCases) { theme in
-                    Button {
-                        themeRawValue = theme.rawValue
-                    } label: {
-                        if theme == currentTheme {
-                            Label(theme.title, systemImage: "checkmark")
-                        } else {
-                            Text(theme.title)
+                    Toggle(isOn: Binding(
+                        get: { currentTheme == theme },
+                        set: { isOn in
+                            if isOn {
+                                themeRawValue = theme.rawValue
+                            }
                         }
+                    )) {
+                        Text(theme.title)
                     }
                 }
             }
