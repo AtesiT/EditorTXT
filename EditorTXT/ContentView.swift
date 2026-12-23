@@ -57,10 +57,10 @@ final class EditorDocument: ObservableObject {
         var words = 0
         var lines = 1
         var inWord = false
-        
+
         for character in text {
             characters += 1
-            if character == "\n" {
+            if character.isNewline {
                 lines += 1
             }
             if character.isWhitespace || character.isNewline {
@@ -72,7 +72,7 @@ final class EditorDocument: ObservableObject {
                 inWord = true
             }
         }
-        
+
         characterCount = characters
         wordCount = words
         lineCount = lines
