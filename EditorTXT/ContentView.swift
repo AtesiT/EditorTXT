@@ -612,21 +612,25 @@ struct EditorTextView: NSViewRepresentable {
 
         if context.coordinator.lastReplaceCurrentTrigger != replaceCurrentTrigger {
             context.coordinator.lastReplaceCurrentTrigger = replaceCurrentTrigger
-            context.coordinator.replaceCurrentMatch(
-                textView: textView,
-                replaceQuery: replaceQuery,
-                query: searchQuery,
-                currentMatchIndex: currentMatchIndex
-            )
+            DispatchQueue.main.async {
+                context.coordinator.replaceCurrentMatch(
+                    textView: textView,
+                    replaceQuery: replaceQuery,
+                    query: searchQuery,
+                    currentMatchIndex: currentMatchIndex
+                )
+            }
         }
 
         if context.coordinator.lastReplaceAllTrigger != replaceAllTrigger {
             context.coordinator.lastReplaceAllTrigger = replaceAllTrigger
-            context.coordinator.replaceAllMatches(
-                textView: textView,
-                replaceQuery: replaceQuery,
-                query: searchQuery
-            )
+            DispatchQueue.main.async {
+                context.coordinator.replaceAllMatches(
+                    textView: textView,
+                    replaceQuery: replaceQuery,
+                    query: searchQuery
+                )
+            }
         }
 
         guard isSearchBarVisible, !searchQuery.isEmpty else {
