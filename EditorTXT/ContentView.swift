@@ -301,9 +301,6 @@ final class WindowAccessorCoordinator: NSObject, NSWindowDelegate {
     }
 
     func detach() {
-        if let window = configuredWindow, window.delegate === self {
-            window.delegate = nil
-        }
         configuredWindow = nil
     }
 }
