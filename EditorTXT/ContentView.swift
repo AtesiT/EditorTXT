@@ -597,6 +597,7 @@ struct EditorTextView: NSViewRepresentable {
         if textView.string != text, !context.coordinator.isUpdatingFromTextView {
             let selectedRanges = textView.selectedRanges
             textView.string = text
+            textView.undoManager?.removeAllActions()
             let newLength = (text as NSString).length
             let clamped = selectedRanges.compactMap { value -> NSValue? in
                 guard let range = value as? NSRange ?? (value as? NSValue).map({ $0.rangeValue }) else { return nil }
