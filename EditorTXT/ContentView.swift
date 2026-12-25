@@ -713,7 +713,7 @@ struct EditorTextView: NSViewRepresentable {
             while true {
                 let foundRange = nsText.range(
                     of: query,
-                    options: [.caseInsensitive, .diacriticInsensitive],
+                    options: [.caseInsensitive],
                     range: searchRange
                 )
                 if foundRange.location == NSNotFound { break }
