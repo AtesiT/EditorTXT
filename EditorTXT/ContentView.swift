@@ -19,6 +19,7 @@ final class EditorDocument: ObservableObject {
     @Published var fileURL: URL?
     @Published var isEdited: Bool = false
     private var fileEncoding: String.Encoding = .utf8
+    private var openGeneration: Int = 0
     
     @Published var searchQuery: String = "" {
         didSet {
@@ -90,6 +91,7 @@ final class EditorDocument: ObservableObject {
             self.currentMatchIndex = 0
             self.matchesCount = 0
 
+            self.openGeneration += 1
             self.fileEncoding = .utf8
             self.isLoadingText = true
             self.text = ""
@@ -111,10 +113,15 @@ final class EditorDocument: ObservableObject {
             let handleResult: (NSApplication.ModalResponse) -> Void = { response in
                 guard response == .OK, let url = panel.url else { return }
 
+                self.openGeneration += 1
+                let generation = self.openGeneration
+
                 DispatchQueue.global(qos: .userInitiated).async {
                     let result = self.readTextContent(from: url)
 
                     DispatchQueue.main.async {
+                        guard generation == self.openGeneration else { return }
+
                         guard let result = result else {
                             self.showError("Не удалось открыть файл: неизвестная или неподдерживаемая кодировка.")
                             return
