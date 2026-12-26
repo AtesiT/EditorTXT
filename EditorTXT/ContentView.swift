@@ -18,6 +18,7 @@ final class EditorDocument: ObservableObject {
     
     @Published var fileURL: URL?
     @Published var isEdited: Bool = false
+    private var fileEncoding: String.Encoding = .utf8
     
     @Published var searchQuery: String = "" {
         didSet {
@@ -89,6 +90,7 @@ final class EditorDocument: ObservableObject {
             self.currentMatchIndex = 0
             self.matchesCount = 0
 
+            self.fileEncoding = .utf8
             self.isLoadingText = true
             self.text = ""
             self.isLoadingText = false
@@ -110,10 +112,10 @@ final class EditorDocument: ObservableObject {
                 guard response == .OK, let url = panel.url else { return }
 
                 DispatchQueue.global(qos: .userInitiated).async {
-                    let content = self.readTextContent(from: url)
+                    let result = self.readTextContent(from: url)
 
                     DispatchQueue.main.async {
-                        guard let content = content else {
+                        guard let result = result else {
                             self.showError("Не удалось открыть файл: неизвестная или неподдерживаемая кодировка.")
                             return
                         }
@@ -125,8 +127,9 @@ final class EditorDocument: ObservableObject {
                         self.currentMatchIndex = 0
                         self.matchesCount = 0
 
+                        self.fileEncoding = result.encoding
                         self.isLoadingText = true
-                        self.text = content
+                        self.text = result.content
                         self.isLoadingText = false
                         self.fileURL = url
                         self.isEdited = false
@@ -142,19 +145,19 @@ final class EditorDocument: ObservableObject {
         }
     }
     
-    private func readTextContent(from url: URL) -> String? {
+    private func readTextContent(from url: URL) -> (content: String, encoding: String.Encoding)? {
         var detectedEncoding: String.Encoding = .utf8
         if let content = try? String(contentsOf: url, usedEncoding: &detectedEncoding) {
-            return content
+            return (content, detectedEncoding)
         }
-        
+
         let fallbackEncodings: [String.Encoding] = [.utf8, .windowsCP1251, .utf16, .isoLatin1]
         for encoding in fallbackEncodings {
             if let content = try? String(contentsOf: url, encoding: encoding) {
-                return content
+                return (content, encoding)
             }
         }
-        
+
         return nil
     }
     
@@ -209,7 +212,7 @@ final class EditorDocument: ObservableObject {
     @discardableResult
     private func writeToFile(url: URL) -> Bool {
         do {
-            try text.write(to: url, atomically: true, encoding: .utf8)
+            try text.write(to: url, atomically: true, encoding: fileEncoding)
             return true
         } catch {
             showError("Не удалось сохранить файл: \(error.localizedDescription)")
