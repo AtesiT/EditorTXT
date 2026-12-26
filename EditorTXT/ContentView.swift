@@ -297,6 +297,7 @@ final class WindowAccessorCoordinator: NSObject, NSWindowDelegate {
             self.allowClose = true
             DispatchQueue.main.async {
                 sender.close()
+                self.allowClose = false
             }
         }
 
