@@ -606,6 +606,7 @@ struct EditorTextView: NSViewRepresentable {
                 textView.selectedRanges = clamped
             }
             context.coordinator.invalidateHighlightCache()
+            nsView.verticalRulerView?.needsDisplay = true
         }
 
         if context.coordinator.lastReplaceCurrentTrigger != replaceCurrentTrigger {
@@ -701,6 +702,7 @@ struct EditorTextView: NSViewRepresentable {
             isUpdatingFromTextView = true
             parent.text = textView.string
             isUpdatingFromTextView = false
+            textView.enclosingScrollView?.verticalRulerView?.needsDisplay = true
         }
 
         func matches(in text: String, query: String) -> [NSRange] {
