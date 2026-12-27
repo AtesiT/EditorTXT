@@ -26,23 +26,24 @@ enum AppTheme: String, CaseIterable, Identifiable {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     var document: EditorDocument?
-    private var isAwaitingTerminationReply = false
+    private var pendingTerminationReplies = 0
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard let document, document.isEdited else {
             return .terminateNow
         }
 
-        if isAwaitingTerminationReply {
-            return .terminateLater
-        }
+        pendingTerminationReplies += 1
 
-        isAwaitingTerminationReply = true
-
-        document.confirmDiscardChanges { [weak self] canProceed in
-            guard let self = self else { return }
-            self.isAwaitingTerminationReply = false
-            NSApp.reply(toApplicationShouldTerminate: canProceed)
+        if pendingTerminationReplies == 1 {
+            document.confirmDiscardChanges { [weak self] canProceed in
+                guard let self = self else { return }
+                let replies = self.pendingTerminationReplies
+                self.pendingTerminationReplies = 0
+                for _ in 0..<replies {
+                    NSApp.reply(toApplicationShouldTerminate: canProceed)
+                }
+            }
         }
 
         return .terminateLater
