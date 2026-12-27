@@ -573,6 +573,9 @@ struct EditorTextView: NSViewRepresentable {
         scrollView.hasVerticalScroller = true
         scrollView.hasHorizontalScroller = false
 
+        textView.minSize = NSSize(width: 0, height: scrollView.contentSize.height)
+        textView.frame = scrollView.contentView.bounds
+
         let rulerView = LineNumberRulerView(textView: textView)
         scrollView.verticalRulerView = rulerView
         scrollView.hasVerticalRuler = true
