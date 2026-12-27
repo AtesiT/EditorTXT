@@ -219,7 +219,8 @@ final class EditorDocument: ObservableObject {
     @discardableResult
     private func writeToFile(url: URL) -> Bool {
         do {
-            try text.write(to: url, atomically: true, encoding: fileEncoding)
+            let exists = FileManager.default.fileExists(atPath: url.path)
+            try text.write(to: url, atomically: !exists, encoding: fileEncoding)
             return true
         } catch {
             showError("Не удалось сохранить файл: \(error.localizedDescription)")
