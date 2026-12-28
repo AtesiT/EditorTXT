@@ -472,6 +472,29 @@ final class LineNumberRulerView: NSRulerView {
               let textContainer = textView.textContainer else { return }
 
         let content = textView.string as NSString
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: NSFont.systemFont(ofSize: 10),
+            .foregroundColor: NSColor.secondaryLabelColor
+        ]
+
+        if content.length == 0 {
+            let lineRectInScrollView = textView.convert(
+                NSRect(x: 0, y: textView.textContainerInset.height, width: 1, height: 1),
+                to: nil
+            )
+            let lineRectInRuler = self.convert(lineRectInScrollView, from: nil)
+            let numberString = "1"
+            let stringSize = numberString.size(withAttributes: attributes)
+            let drawRect = NSRect(
+                x: self.ruleThickness - stringSize.width - 6,
+                y: lineRectInRuler.minY,
+                width: stringSize.width,
+                height: stringSize.height
+            )
+            numberString.draw(in: drawRect, withAttributes: attributes)
+            return
+        }
+
         let visibleRect = textView.visibleRect
         let glyphRange = layoutManager.glyphRange(forBoundingRect: visibleRect, in: textContainer)
         let characterRange = layoutManager.characterRange(forGlyphRange: glyphRange, actualGlyphRange: nil)
@@ -481,11 +504,6 @@ final class LineNumberRulerView: NSRulerView {
             lineNumber = content.substring(to: characterRange.location)
                 .components(separatedBy: "\n").count
         }
-
-        let attributes: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: 10),
-            .foregroundColor: NSColor.secondaryLabelColor
-        ]
 
         var lastDrawnLineNumber = 0
 
