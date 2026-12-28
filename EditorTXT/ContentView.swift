@@ -826,6 +826,12 @@ struct EditorTextView: NSViewRepresentable {
         }
 
         func invalidateHighlightCache() {
+            if let textView = textView, let textStorage = textView.textStorage, !isHighlightCleared {
+                textStorage.beginEditing()
+                textStorage.removeAttribute(.backgroundColor, range: NSRange(location: 0, length: textStorage.length))
+                textStorage.endEditing()
+                isHighlightCleared = true
+            }
             cachedSearchedText = nil
             cachedQuery = nil
             cachedRanges = []
