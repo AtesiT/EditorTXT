@@ -789,11 +789,18 @@ struct EditorTextView: NSViewRepresentable {
             guard let textStorage = textView.textStorage else { return }
 
             textStorage.beginEditing()
-            textStorage.removeAttribute(.backgroundColor, range: NSRange(location: 0, length: textStorage.length))
+
+            for range in lastHighlightedRanges {
+                if range.location + range.length <= textStorage.length {
+                    textStorage.removeAttribute(.backgroundColor, range: range)
+                }
+            }
 
             for (index, range) in ranges.enumerated() {
-                let color: NSColor = index == currentMatchIndex ? .systemOrange : .systemYellow
-                textStorage.addAttribute(.backgroundColor, value: color, range: range)
+                if range.location + range.length <= textStorage.length {
+                    let color: NSColor = index == currentMatchIndex ? .systemOrange : .systemYellow
+                    textStorage.addAttribute(.backgroundColor, value: color, range: range)
+                }
             }
 
             textStorage.endEditing()
