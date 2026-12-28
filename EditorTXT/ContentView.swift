@@ -392,12 +392,18 @@ struct SearchBarView: View {
     var onClose: () -> Void
     var onToggleReplace: () -> Void
 
+    @FocusState private var isSearchFieldFocused: Bool
+
     var body: some View {
         HStack(spacing: 8) {
             TextField("Поиск", text: $searchQuery)
                 .textFieldStyle(.roundedBorder)
+                .focused($isSearchFieldFocused)
                 .onSubmit {
                     onNext()
+                }
+                .onAppear {
+                    isSearchFieldFocused = true
                 }
 
             Text(matchesCount > 0 ? "\(currentMatchIndex + 1)/\(matchesCount)" : "0/0")
