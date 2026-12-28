@@ -8,8 +8,11 @@ final class EditorDocument: ObservableObject {
         didSet {
             if !isLoadingText {
                 isEdited = true
+                scheduleStatsRecompute()
+            } else {
+                statsWorkItem?.cancel()
+                recomputeStats()
             }
-            scheduleStatsRecompute()
         }
     }
     
