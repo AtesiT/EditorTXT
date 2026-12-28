@@ -566,7 +566,10 @@ struct EditorTextView: NSViewRepresentable {
     let replaceQuery: String
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(self)
+        let coordinator = Coordinator(self)
+        coordinator.lastReplaceCurrentTrigger = replaceCurrentTrigger
+        coordinator.lastReplaceAllTrigger = replaceAllTrigger
+        return coordinator
     }
 
     func makeNSView(context: Context) -> NSScrollView {
