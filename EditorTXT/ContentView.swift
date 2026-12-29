@@ -640,19 +640,10 @@ struct EditorTextView: NSViewRepresentable {
         guard let textView = nsView.documentView as? NSTextView else { return }
 
         if textView.string != text, !context.coordinator.isUpdatingFromTextView {
-            let selectedRanges = textView.selectedRanges
             textView.string = text
             textView.undoManager?.removeAllActions()
-            let newLength = (text as NSString).length
-            let clamped = selectedRanges.compactMap { value -> NSValue? in
-                guard let range = value as? NSRange ?? (value as? NSValue).map({ $0.rangeValue }) else { return nil }
-                let location = min(range.location, newLength)
-                let length = min(range.length, newLength - location)
-                return NSValue(range: NSRange(location: location, length: length))
-            }
-            if !clamped.isEmpty {
-                textView.selectedRanges = clamped
-            }
+            textView.setSelectedRange(NSRange(location: 0, length: 0))
+            textView.scrollRangeToVisible(NSRange(location: 0, length: 0))
             context.coordinator.invalidateHighlightCache()
             nsView.verticalRulerView?.needsDisplay = true
         }
