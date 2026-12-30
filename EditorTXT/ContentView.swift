@@ -303,12 +303,15 @@ final class WindowAccessorCoordinator: NSObject, NSWindowDelegate {
             return true
         }
 
-        document.confirmDiscardChanges { [weak self] canClose in
-            guard let self = self, canClose else { return }
-            self.allowClose = true
-            DispatchQueue.main.async {
-                sender.close()
-                self.allowClose = false
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            document.confirmDiscardChanges { [weak self] canClose in
+                guard let self = self, canClose else { return }
+                self.allowClose = true
+                DispatchQueue.main.async {
+                    sender.close()
+                    self.allowClose = false
+                }
             }
         }
 
