@@ -593,24 +593,28 @@ struct EditorTextView: NSViewRepresentable {
         textView.isVerticallyResizable = true
         textView.isHorizontallyResizable = false
         textView.autoresizingMask = [.width]
-        textView.textContainer?.widthTracksTextView = true
-        textView.textContainer?.heightTracksTextView = false
-        textView.textContainer?.containerSize = NSSize(
-            width: 0,
-            height: CGFloat.greatestFiniteMagnitude
-        )
+
+        let scrollView = NSScrollView()
+        scrollView.hasVerticalScroller = true
+        scrollView.hasHorizontalScroller = false
+
+        let initialSize = NSSize(width: 600, height: 400)
+        scrollView.frame = NSRect(origin: .zero, size: initialSize)
+        textView.frame = NSRect(origin: .zero, size: initialSize)
+
+        textView.minSize = NSSize(width: 0, height: initialSize.height)
         textView.maxSize = NSSize(
             width: CGFloat.greatestFiniteMagnitude,
             height: CGFloat.greatestFiniteMagnitude
         )
+        textView.textContainer?.widthTracksTextView = true
+        textView.textContainer?.heightTracksTextView = false
+        textView.textContainer?.containerSize = NSSize(
+            width: initialSize.width,
+            height: CGFloat.greatestFiniteMagnitude
+        )
 
-        let scrollView = NSScrollView()
         scrollView.documentView = textView
-        scrollView.hasVerticalScroller = true
-        scrollView.hasHorizontalScroller = false
-
-        textView.minSize = NSSize(width: 0, height: scrollView.contentSize.height)
-        textView.frame = scrollView.contentView.bounds
 
         let rulerView = LineNumberRulerView(textView: textView)
         scrollView.verticalRulerView = rulerView
