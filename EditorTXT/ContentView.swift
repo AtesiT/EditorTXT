@@ -953,19 +953,16 @@ struct ContentView: View {
                 Button(action: { document.newDocument() }) {
                     Image(systemName: "doc.badge.plus")
                 }
-                .keyboardShortcut("n", modifiers: .command)
                 .accessibilityLabel("Новый документ")
 
                 Button(action: { document.openFile() }) {
                     Image(systemName: "folder")
                 }
-                .keyboardShortcut("o", modifiers: .command)
                 .accessibilityLabel("Открыть файл")
 
                 Button(action: { document.saveFile() }) {
                     Image(systemName: "square.and.arrow.down")
                 }
-                .keyboardShortcut("s", modifiers: .command)
                 .accessibilityLabel("Сохранить файл")
 
                 Button(action: {
@@ -980,7 +977,6 @@ struct ContentView: View {
                 }) {
                     Image(systemName: "magnifyingglass")
                 }
-                .keyboardShortcut("f", modifiers: .command)
                 .accessibilityLabel("Поиск")
             }
         }
