@@ -646,12 +646,15 @@ struct EditorTextView: NSViewRepresentable {
         guard let textView = nsView.documentView as? NSTextView else { return }
 
         if textView.string != text, !context.coordinator.isUpdatingFromTextView {
-            textView.string = text
-            textView.undoManager?.removeAllActions()
-            textView.setSelectedRange(NSRange(location: 0, length: 0))
-            textView.scrollRangeToVisible(NSRange(location: 0, length: 0))
             context.coordinator.invalidateHighlightCache()
-            nsView.verticalRulerView?.needsDisplay = true
+            DispatchQueue.main.async {
+                guard textView.string != text else { return }
+                textView.string = text
+                textView.undoManager?.removeAllActions()
+                textView.setSelectedRange(NSRange(location: 0, length: 0))
+                textView.scrollRangeToVisible(NSRange(location: 0, length: 0))
+                nsView.verticalRulerView?.needsDisplay = true
+            }
         }
 
         if context.coordinator.lastReplaceCurrentTrigger != replaceCurrentTrigger {
