@@ -174,6 +174,7 @@ final class EditorDocument: ObservableObject {
     
     func saveFile(completion: ((Bool) -> Void)? = nil) {
         if let url = fileURL {
+            openGeneration += 1
             let success = writeToFile(url: url)
             if success {
                 isEdited = false
@@ -205,6 +206,7 @@ final class EditorDocument: ObservableObject {
                 return
             }
 
+            self.openGeneration += 1
             let success = self.writeToFile(url: url)
             if success {
                 self.fileURL = url
