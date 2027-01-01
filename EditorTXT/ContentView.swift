@@ -18,6 +18,7 @@ final class EditorDocument: ObservableObject {
     
     private var isLoadingText = false
     private var statsWorkItem: DispatchWorkItem?
+    private var isPresentingDiscardConfirmation = false
     
     @Published var fileURL: URL?
     @Published var isEdited: Bool = false
@@ -235,19 +236,27 @@ final class EditorDocument: ObservableObject {
             completion(true)
             return
         }
-        
+
+        if isPresentingDiscardConfirmation {
+            completion(false)
+            return
+        }
+
+        isPresentingDiscardConfirmation = true
+
         let alert = NSAlert()
         alert.messageText = "Сохранить изменения перед закрытием?"
         alert.informativeText = "Несохранённые изменения будут потеряны."
         alert.addButton(withTitle: "Сохранить")
         alert.addButton(withTitle: "Не сохранять")
         alert.addButton(withTitle: "Отмена")
-        
+
         let handleResponse: (NSApplication.ModalResponse) -> Void = { [weak self] response in
             guard let self = self else {
                 completion(false)
                 return
             }
+            self.isPresentingDiscardConfirmation = false
             switch response {
             case .alertFirstButtonReturn:
                 self.saveFile { success in
@@ -259,7 +268,7 @@ final class EditorDocument: ObservableObject {
                 completion(false)
             }
         }
-        
+
         if let window = window, window.isVisible, window.attachedSheet == nil {
             alert.beginSheetModal(for: window, completionHandler: handleResponse)
         } else {
