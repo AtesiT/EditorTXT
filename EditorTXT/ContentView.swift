@@ -658,14 +658,24 @@ struct EditorTextView: NSViewRepresentable {
 
         if textView.string != text, !context.coordinator.isUpdatingFromTextView {
             context.coordinator.invalidateHighlightCache()
-            DispatchQueue.main.async {
+            DispatchQueue.main.async { [weak textView, weak nsView] in
+                guard let textView = textView, let nsView = nsView else { return }
                 guard textView.string != text else { return }
                 textView.string = text
                 textView.undoManager?.removeAllActions()
                 textView.setSelectedRange(NSRange(location: 0, length: 0))
                 textView.scrollRangeToVisible(NSRange(location: 0, length: 0))
                 nsView.verticalRulerView?.needsDisplay = true
+                context.coordinator.refreshSearch(
+                    textView: textView,
+                    searchQuery: searchQuery,
+                    isSearchBarVisible: isSearchBarVisible,
+                    currentMatchIndex: currentMatchIndex,
+                    setCurrentMatchIndex: { currentMatchIndex = $0 },
+                    setMatchesCount: { matchesCount = $0 }
+                )
             }
+            return
         }
 
         if context.coordinator.lastReplaceCurrentTrigger != replaceCurrentTrigger {
@@ -691,38 +701,14 @@ struct EditorTextView: NSViewRepresentable {
             }
         }
 
-        guard isSearchBarVisible, !searchQuery.isEmpty else {
-            context.coordinator.clearHighlightIfNeeded(textView: textView)
-            context.coordinator.reportMatchesCountIfNeeded(0) { count in
-                matchesCount = count
-            }
-            return
-        }
-
-        let ranges: [NSRange]
-        if context.coordinator.cachedSearchedText == textView.string,
-           context.coordinator.cachedQuery == searchQuery {
-            ranges = context.coordinator.cachedRanges
-        } else {
-            ranges = context.coordinator.matches(in: textView.string, query: searchQuery)
-            context.coordinator.cachedSearchedText = textView.string
-            context.coordinator.cachedQuery = searchQuery
-            context.coordinator.cachedRanges = ranges
-        }
-
-        if !ranges.isEmpty, currentMatchIndex >= ranges.count {
-            let clampedIndex = ranges.count - 1
-            DispatchQueue.main.async {
-                currentMatchIndex = clampedIndex
-            }
-        }
-
-        let effectiveIndex = ranges.isEmpty ? 0 : min(currentMatchIndex, ranges.count - 1)
-
-        context.coordinator.highlightIfNeeded(textView: textView, ranges: ranges, currentMatchIndex: effectiveIndex)
-        context.coordinator.reportMatchesCountIfNeeded(ranges.count) { count in
-            matchesCount = count
-        }
+        context.coordinator.refreshSearch(
+            textView: textView,
+            searchQuery: searchQuery,
+            isSearchBarVisible: isSearchBarVisible,
+            currentMatchIndex: currentMatchIndex,
+            setCurrentMatchIndex: { currentMatchIndex = $0 },
+            setMatchesCount: { matchesCount = $0 }
+        )
     }
 
     final class Coordinator: NSObject, NSTextViewDelegate {
@@ -764,6 +750,47 @@ struct EditorTextView: NSViewRepresentable {
             textView.enclosingScrollView?.verticalRulerView?.needsDisplay = true
         }
 
+        func refreshSearch(
+            textView: NSTextView,
+            searchQuery: String,
+            isSearchBarVisible: Bool,
+            currentMatchIndex: Int,
+            setCurrentMatchIndex: @escaping (Int) -> Void,
+            setMatchesCount: @escaping (Int) -> Void
+        ) {
+            guard isSearchBarVisible, !searchQuery.isEmpty else {
+                clearHighlightIfNeeded(textView: textView)
+                reportMatchesCountIfNeeded(0) { count in
+                    setMatchesCount(count)
+                }
+                return
+            }
+
+            let ranges: [NSRange]
+            if cachedSearchedText == textView.string, cachedQuery == searchQuery {
+                ranges = cachedRanges
+            } else {
+                ranges = matches(in: textView.string, query: searchQuery)
+                cachedSearchedText = textView.string
+                cachedQuery = searchQuery
+                cachedRanges = ranges
+            }
+
+            if !ranges.isEmpty, currentMatchIndex >= ranges.count {
+                let clampedIndex = ranges.count - 1
+                DispatchQueue.main.async {
+                    setCurrentMatchIndex(clampedIndex)
+                }
+            }
+
+            let effectiveIndex = ranges.isEmpty ? 0 : min(currentMatchIndex, ranges.count - 1)
+
+            highlightIfNeeded(textView: textView, ranges: ranges, currentMatchIndex: effectiveIndex)
+            reportMatchesCountIfNeeded(ranges.count) { count in
+                setMatchesCount(count)
+            }
+        }
+        
         func matches(in text: String, query: String) -> [NSRange] {
             guard !query.isEmpty else { return [] }
 
