@@ -667,14 +667,8 @@ struct EditorTextView: NSViewRepresentable {
                 textView.setSelectedRange(NSRange(location: 0, length: 0))
                 textView.scrollRangeToVisible(NSRange(location: 0, length: 0))
                 nsView.verticalRulerView?.needsDisplay = true
-                coordinator.refreshSearch(
-                    textView: textView,
-                    searchQuery: searchQuery,
-                    isSearchBarVisible: isSearchBarVisible,
-                    currentMatchIndex: currentMatchIndex,
-                    setCurrentMatchIndex: { currentMatchIndex = $0 },
-                    setMatchesCount: { matchesCount = $0 }
-                )
+                coordinator.invalidateHighlightCache()
+                matchesCount = -1
             }
             return
         }
