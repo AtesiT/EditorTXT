@@ -657,7 +657,8 @@ struct EditorTextView: NSViewRepresentable {
         guard let textView = nsView.documentView as? NSTextView else { return }
 
         if textView.string != text, !context.coordinator.isUpdatingFromTextView {
-            context.coordinator.invalidateHighlightCache()
+            let coordinator = context.coordinator
+            coordinator.invalidateHighlightCache()
             DispatchQueue.main.async { [weak textView, weak nsView] in
                 guard let textView = textView, let nsView = nsView else { return }
                 guard textView.string != text else { return }
@@ -666,7 +667,7 @@ struct EditorTextView: NSViewRepresentable {
                 textView.setSelectedRange(NSRange(location: 0, length: 0))
                 textView.scrollRangeToVisible(NSRange(location: 0, length: 0))
                 nsView.verticalRulerView?.needsDisplay = true
-                context.coordinator.refreshSearch(
+                coordinator.refreshSearch(
                     textView: textView,
                     searchQuery: searchQuery,
                     isSearchBarVisible: isSearchBarVisible,
